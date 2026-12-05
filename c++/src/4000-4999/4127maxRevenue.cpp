@@ -69,7 +69,7 @@ public:
         int n=positions.size();
         vector<long long> dp1(n,0),dp2(n,0),dp3(n,0),dp4(n,0);  // 分别表示在boost前，boost，和boost后，boost后后的 4种状态下的最大收益
         dp1[0]=revenue[0];
-        dp2[0]=revenue[0]*boost;
+        dp2[0]=(long long)revenue[0]*boost;
         int p1=-1,p2=-1,p3=-1;
         long long ans=max(dp1[0],dp2[0]);
         long long mx2=0;  // dp2 的前缀最大值
@@ -79,8 +79,8 @@ public:
             while (dp2[p3+1]>0&&positions[i]-positions[p3+1]>=gap*2) p3++;
             dp1[i]=max((long long)revenue[i],dp1[i-1]);
             if (p1>=0) dp1[i]=max(dp1[i],dp1[p1]+revenue[i]);
-            dp2[i]=revenue[i]*boost;
-            if (p2>=0) dp2[i]=max(dp2[i],dp1[p2]+revenue[i]*boost);
+            dp2[i]=(long long)revenue[i]*boost;
+            if (p2>=0) dp2[i]=max(dp2[i],dp1[p2]+(long long)revenue[i]*boost);
             ans=max(ans,dp2[i]);
             dp3[i]=dp3[i-1];
             if (p3>=0) dp3[i]=max(dp3[i],mx2+revenue[i]);

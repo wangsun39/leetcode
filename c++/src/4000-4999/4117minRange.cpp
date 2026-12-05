@@ -54,10 +54,7 @@ class Solution {
 public:
     int minRange(int a, int b, int c) {
         int ans=ranges::max({a, b, c}) - ranges::min({a, b, c});
-        if (a >= b) {
-            return ranges::min({ans, a, c});
-        }
-        return ranges::min({ans, b, c});
+        return ranges::min({ans, max({a, b}), max({a, c}), max({c, b})});
     }
 };
 
