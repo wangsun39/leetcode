@@ -62,42 +62,40 @@ public:
         int n=nums.size(),m=max(abs(mn),abs(mx));
         if (n<2) return 1;
         int n2=2*m*n+1,h=m*n;
-        vector<vector<vector<int>>> dp(n, vector<vector<int>>(n+1, vector<int>(n2, 0)));  // i开始的后缀，子序列个数为j，和为k的子序列是否存在  dp[i][j][k]
-        dp[n-1][1][nums[n-1]+h]=1;
-        dp[n-1][0][0]=1;
+        vector<vector<unordered_set<int>>> dp(n, vector<unordered_set<int>>(n+1));  // i开始的后缀，子序列个数为j，和为k的子序列是否存在  dp[i][j][k]
+        dp[n-1][1].insert(nums[n-1]);
+        // dp[n-1][0][0]=1;
         for (int i=n-2;i>=0;i--) {
-            dp[i][1][nums[i]+h]=1;
-            int ii=n-i;
+            dp[i][1].insert(nums[i]);
+            // int ii=n-i;
             for (int j=1;j<=n/2;j++) {
-                for (int k1=-m*ii;k1<=m*ii;k1++) {
-                    int k=k1+h;  // 转成数组下标
-                    if (k<0||k>=n2) cout<<'a'<<k<<' '<<i<<' '<<j<<' '<<k1<<endl;
-                    if (dp[i+1][j][k])dp[i][j][k]=1;
-                    if (dp[i][j][k]) continue;
-                    if (k-nums[i]>=0&&k-nums[i]<n2&&dp[i+1][j-1][k-nums[i]])dp[i][j][k]=1;
+                for (int k: dp[i+1][j]) {
+                    dp[i][j].insert(k);
+                    dp[i][j+1].insert(k+nums[i]);
                 }
             }
         }
 
         int ans=1;
-        vector<vector<vector<int>>> pre(n, vector<vector<int>>(n+1, vector<int>(n2, 0)));  // 前缀中，子序列长度为i，和为j的子序列是否存在
-        pre[0][1][nums[0]+h]=1;
-        if (dp[1][1][nums[0]+h]) ans=2;
-        if (n>=3&&dp[2][1][nums[0]+h]) ans=3;
-        pre[0][0][0]=1;
+        auto calc = [&](int i, int j, int k) {
+            if (i+1<n&&dp[i+1][j].find(k)!=dp[i+1][j].end()) ans=max(ans,j*2);
+            if (i+2<n&&dp[i+2][j].find(k)!=dp[i+2][j].end()) ans=max(ans,j*2+1);
+        };
+
+        vector<vector<unordered_set<int>>> pre(n, vector<unordered_set<int>>(n+1));  // 前缀中，子序列长度为i，和为j的子序列是否存在
+        pre[0][1].insert(nums[0]);
+        if (dp[1][1].find(nums[0])!=dp[1][1].end()) ans=2;
+        if (n>=3&&dp[2][1].find(nums[0])!=dp[2][1].end()) ans=3;
+        // pre[0][0][0]=1;
         for (int i=1;i<n;i++) {
-            pre[i][1][nums[i]+h]=1;
+            pre[i][1].insert(nums[i]);
+            calc(i,1,nums[i]);
             for (int j=1;j<=min(n/2,i+1);j++) {
-                for (int k1=-m*(i+1);k1<=m*(i+1);k1++) {
-                    int k=k1+h;  // 转成数组下标
-                    if (k<0||k>=n2) cout<<'b'<<k<<' '<<i<<' '<<j<<' '<<k1<<endl;
-                    if (pre[i-1][j][k]) pre[i][j][k]=1;
-                    if (k-nums[i]>=0&&k-nums[i]<n2&&pre[i-1][j-1][k-nums[i]])
-                        pre[i][j][k]=1;
-                    if (pre[i][j][k]) {
-                        if (i+1<n&&dp[i+1][j][k]) ans=max(ans, j*2);
-                        if (i+2<n&&dp[i+2][j][k]) ans=max(ans, j*2+1);
-                    }
+                for (int k: pre[i-1][j]) {
+                    pre[i][j].insert(k);
+                    calc(i,j,k);
+                    pre[i][j+1].insert(k+nums[i]);
+                    calc(i,j+1,k+nums[i]);
                 }
             }
         }
@@ -109,7 +107,7 @@ public:
 int main()
 {
     cout<<"test let us start! %s" << __cplusplus <<std::endl;
-    vector<int> nums = {1,1};
+    vector<int> nums = {1,2,3};
     int gap = 3;
     int boost = 2;
     auto items=parseGrid("[[2,4],[3,2],[4,1],[6,4],[12,4]]");
