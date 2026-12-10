@@ -63,49 +63,36 @@
 from leetcode.allcode.competition.mypackage import *
 
 al = '01234567'
-perms = []
-dics = []
-for i in range(1, 9):
-    perms.append(list(''.join(x) for x in permutations(al[:i])))
-    dics.append({x: i for i, x in enumerate(perms[-1])})  # 将每种排列对应到一个id， id 为图中一个点
 
 class Solution:
     def sortArray(self, nums: list[int], pre: list[int], cost: list[int]) -> int:
         n = len(nums)
         m = len(pre)
 
-        dic = dics[n - 1]
-        perm = perms[n - 1]
-
-        def dijkstra(g: List[List[Tuple[int]]], start: int, n: int) -> List[int]:
+        def dijkstra(start: str) -> List[int]:
             # dist = [inf] * len(g)   # 注意这个地方可能要替换成 n
-            dist = [inf] * n
+            dist = {}
             dist[start] = 0
             h = [(0, start)]
             while h:
                 d, x = heappop(h)
                 if d > dist[x]:
                     continue
-                for y, wt in g[x]:
-                    new_d = d + wt
-                    if new_d < dist[y]:
+                for i in range(m):
+                    p, c = pre[i], cost[i]
+                    y = x[:p][::-1] + x[p:]
+                    new_d = d + c
+                    if y not in dist or new_d < dist[y]:
                         dist[y] = new_d
                         heappush(h, (new_d, y))
+
             return dist
 
-        g = defaultdict(list)
-        for per in perm:
-            for i in range(m):
-                p, c = pre[i], cost[i]
-                per2 = per[:p][::-1] + per[p:]
-                g[dic[per]].append([dic[per2], c])
-                g[dic[per2]].append([dic[per], c])
-
         arr = ''.join([str(x) for x in nums])
-        start = dic[arr]
-        dest = dic[al[:n]]
-        d = dijkstra(g, start, len(perm))
-        if d[dest] < inf:
+        start = arr
+        dest = al[:n]
+        d = dijkstra(start)
+        if dest in d and d[dest] < inf:
             return d[dest]
         return - 1
 
