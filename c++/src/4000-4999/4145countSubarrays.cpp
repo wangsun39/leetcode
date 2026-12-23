@@ -68,12 +68,8 @@ public:
 int main()
 {
     cout<<"test let us start! %s" << __cplusplus <<std::endl;
-    vector<vector<int>> events = {{9, 2, 1}, {8, 3, 1}, {2, 7, 1}, {9, 2, 1}};
-    vector<vector<int>> transitionCost = {{0, 1, 6}, {1, 0, 6}, {6, 6, 0}};
-    vector<int> decay = {4, 1, 1};
     auto items=parseGrid("[[2,4],[3,2],[4,1],[6,4],[12,4]]");
     Solution so;
-    cout<<so.maxScore(events, transitionCost, decay)<<endl;
 
     return 0;
 }

@@ -97,32 +97,40 @@
 #include "lc_pub.h"
 
 class Solution {
-public:
-    long long maxScore(vector<vector<int>>& events, vector<vector<int>>& transitionCost, vector<int>& decay) {
-        int n=events.size();
-        auto dp = vector<vector<vector<long long>>> (n, vector<vector<long long>>(n, vector<long long>(3, INT64_MIN))); // 前i项，连续相同个数为j，状态为t的最大值 dp[i][j][t]
-        dp[0][0][0] = events[0][0];
-        dp[0][0][1] = events[0][1];
-        dp[0][0][2] = events[0][2];
-        for (int i=1;i<n;i++) {
-            for (int ii=0;ii<i;ii++)   {// 连续相同状态个数
-                for (int j=0;j<3;j++) {
-                    for (int k=0;k<3;k++) {
-                        if (j != k)
-                            dp[i][0][k]=max(dp[i][0][k], dp[i-1][ii][j]+events[i][k]-transitionCost[j][k]);
-                        else
-                            dp[i][ii+1][k]=max(dp[i][ii+1][k], dp[i-1][ii][j]+events[i][k]-decay[k]*(ii+1));
+    public:
+        long long maxScore(vector<vector<int>>& events, vector<vector<int>>& transitionCost, vector<int>& decay) {
+            int n = events.size();
+            static long long dp[1005][1005][3];  // 静态区，避免栈溢出
+    
+            // 只初始化实际用到的 n*n*3 区域
+            for (int i = 0; i < n; i++)
+                for (int ii = 0; ii < n; ii++)
+                    dp[i][ii][0] = dp[i][ii][1] = dp[i][ii][2] = INT64_MIN;
+    
+            dp[0][0][0] = events[0][0];
+            dp[0][0][1] = events[0][1];
+            dp[0][0][2] = events[0][2];
+    
+            for (int i = 1; i < n; i++) {
+                for (int ii = 0; ii < i; ii++) {   // 连续相同状态个数
+                    for (int j = 0; j < 3; j++) {
+                        for (int k = 0; k < 3; k++) {
+                            if (j != k)
+                                dp[i][0][k] = max(dp[i][0][k], dp[i-1][ii][j] + events[i][k] - transitionCost[j][k]);
+                            else
+                                dp[i][ii+1][k] = max(dp[i][ii+1][k], dp[i-1][ii][j] + events[i][k] - decay[k] * (ii+1));
+                        }
                     }
                 }
             }
+    
+            long long ans = dp[n-1][0][0];
+            for (int i = 0; i < n; i++)
+                for (int j = 0; j < 3; j++)
+                    ans = max(ans, dp[n-1][i][j]);
+            return ans;
         }
-        long long ans=dp[n-1][0][0];
-        for (int i=0;i<n;i++) 
-            for (int j=0;j<3;j++)
-                ans=max(ans, dp[n-1][i][j]);
-        return ans;
-    }
-};
+    };
 
     
 int main()

@@ -84,21 +84,45 @@ class Solution:
             rmax = [nums[mid + 1]] * (r - mid + 1)
             r_sum_min = [0] * (r - mid + 1)  # 前缀最小值倒数和
             r_sum_max = [0] * (r - mid + 1)  # 前缀最大值和
+            r_sum_div = [0] * (r - mid + 1)  # 前缀最大值和
             for i in range(1, r - mid + 1):
                 x = nums[mid + i]
                 rmin[i] = MIN(rmin[i - 1], x)
                 rmax[i] = MAX(rmax[i - 1], x)
-                r_sum_max[i] = r_sum_max[i - 1] + x
-                r_sum_min[i] = r_sum_min[i - 1] + 1/x
+                r_sum_max[i] = r_sum_max[i - 1] + rmax[i]
+                r_sum_min[i] = r_sum_min[i - 1] + 1/rmin[i]
+                r_sum_div[i] = r_sum_div[i - 1] + rmax[i]/rmin[i]
 
+            lmin = lmax = nums[mid]
+            p = q = mid + 1
+            for i in range(mid, l - 1, -1):
+                lmin = MIN(lmin, nums[i])
+                lmax = MAX(lmax, nums[i])
+                while p < r + 1 and nums[p] >= lmin:  # 右侧第一个小于lmin的位置
+                    p += 1
+                while q < r + 1 and nums[q] <= lmax:  # 右侧第一个大于lmax的位置
+                    q += 1
 
+                # 右侧分为三段
+                # [mid + 1, MIN(p,q)), [MIN(p,q), MAX(p,q)), [MAX(p,q), r + 1)
+                if p < q:
+                    ans += lmax / lmin * (p - mid - 1)
+                    ans += lmax * (r_sum_min[q - mid - 1] - r_sum_min[p - mid - 1])
+                    ans += r_sum_div[r + 1 - mid - 1] - r_sum_div[q - mid - 1]
+                else:
+                    ans += lmax / lmin * (q - mid - 1)
+                    ans += (r_sum_max[p - mid - 1] - r_sum_max[q - mid - 1]) / lmin
+                    ans += r_sum_div[r + 1 - mid - 1] - r_sum_div[p - mid - 1]
 
+            # print(l, r, ans)
             return ans
 
         return solve(0, n - 1)
 
 
 so = Solution()
+print(so.extremumRatioSum([2,4,5,4]))
+print(so.extremumRatioSum([6,6,6,6]))
+print(so.extremumRatioSum([3,7]))
 print(so.extremumRatioSum([1,3,2]))
-
 
