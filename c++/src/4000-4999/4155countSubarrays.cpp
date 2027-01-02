@@ -66,7 +66,56 @@
 class Solution {
 public:
     long long countSubarrays(vector<int>& nums) {
-        
+        int n=nums.size();
+        vector<int>s=nums,g=nums;
+        long long ans=0;
+        typedef pair<int, int> pii;
+        deque<pii>ds,dg;  // 记录以nums[i]为右端点，子数组与值相同的最小左端点位置
+        ds.push_back({-1,-1});
+        dg.push_back({-1,-1});
+        for (int i=0;i<n;i++) {
+            for (int j=1;j<ds.size();j++) {
+                ds[j].second&=nums[i];
+            }
+            ds.push_back({i,nums[i]});
+            deque<pii>temp;
+            for (int i=ds.size()-1;i>=0;i--) {
+                if (temp.size()==0||temp[0].second!=ds[i].second) {
+                    temp.push_front(ds[i]);
+                }
+            }
+            swap(temp,ds);
+            
+            for (int j=1;j<dg.size();j++) {
+                dg[j].second=gcd(dg[j].second,nums[i]);
+            }
+            dg.push_back({i,nums[i]});
+            temp.clear();
+            for (int i=dg.size()-1;i>=0;i--) {
+                if (temp.size()==0||temp[0].second!=dg[i].second) {
+                    temp.push_front(dg[i]);
+                }
+            }
+            swap(temp,dg);
+
+            int pg=dg.size()-1;
+            for (int ps=ds.size()-1;ps>0;ps--) {
+                while (pg>=1) {
+                    if (dg[pg].second==ds[ps].second) {
+                        int l=max(ds[ps-1].first,dg[pg-1].first);
+                        int r=min(ds[ps].first, dg[pg].first);
+                        ans+=r-l;
+                    }
+                    if (dg[pg-1].first>ds[ps-1].first) {
+                        pg--;
+                    }
+                    else {
+                        break;
+                    }
+                }
+            }
+        }
+        return ans;
     }
 };
 
@@ -74,7 +123,11 @@ public:
 int main()
 {
     cout<<"test let us start! %s" << __cplusplus <<std::endl;
-    vector<int> nums = {2,100,2};
+    vector<int> nums = {1,3,7};
+    // vector<int> nums = {3,28,11,25,9,39};
+    // vector<int> nums = {23,15,3,9,13};
+    // vector<int> nums = {2,6,3};
+    // vector<int> nums = {7,3,3};
     auto items=parseGrid("[[2,4],[3,2],[4,1],[6,4],[12,4]]");
     Solution so;
     cout<<so.countSubarrays(nums)<<endl;
